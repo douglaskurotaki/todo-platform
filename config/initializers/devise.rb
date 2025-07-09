@@ -273,6 +273,20 @@ Devise.setup do |config|
   # up on your models and hooks.
   # config.omniauth :github, 'APP_ID', 'APP_SECRET', scope: 'user,public_repo'
 
+  config.omniauth :openid_connect, {
+  name: :keycloak,
+  scope: [ :openid, :email, :profile ],
+  response_type: :code,
+  issuer: "http://localhost:8080/realms/conviso-platform",
+  discovery: true,
+  client_auth_method: :basic,
+  client_options: {
+    identifier: ENV["KEYCLOAK_CLIENT_ID"],
+    secret: ENV["KEYCLOAK_CLIENT_SECRET"],
+    redirect_uri: "#{ENV['APP_URL']}/users/auth/keycloak/callback"
+  }
+}
+
   # ==> Warden configuration
   # If you want to use other strategies, that are not supported by Devise, or
   # change the failure app, you can configure them inside the config.warden block.
