@@ -19,6 +19,8 @@ services:
       dockerfile: Dockerfile.dev
     entrypoint: ./entrypoint.sh
     command: bash -c "bin/dev"
+    tty: true
+    stdin_open: true
     volumes:
       - .:/rails
     ports:
@@ -28,11 +30,10 @@ services:
       DATABASE_USERNAME: postgres
       DATABASE_PASSWORD: password
       RAILS_ENV: development
-      KEYCLOAK_CLIENT_ID: rails-app
-      KEYCLOAK_CLIENT_SECRET: secret
       APP_URL: http://localhost:3000
     depends_on:
       - db
+      - keycloak
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.3.0
@@ -45,6 +46,7 @@ services:
       KC_DB_PASSWORD: password
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HTTP_ENABLED: "true"
     ports:
       - "8080:8080"
     depends_on:
