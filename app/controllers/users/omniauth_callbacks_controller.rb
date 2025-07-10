@@ -1,17 +1,20 @@
-class Users::OmniauthCallbacksController < ApplicationController
+class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
   def keycloak
-    @user = User.from_omniauth(request.env["omniauth.auth"])
+    auth = request.env["omniauth.auth"]
+    @user = User.find_or_create_by(email: auth.info.email) do |user|
+      user.name = auth.info.name
+      user.password = Devise.friendly_token[0, 20]
+    end
 
     if @user.persisted?
       sign_in_and_redirect @user, event: :authentication
-      set_flash_message(:notice, :success, kind: "Keycloak") if is_navigational_format?
+      flash[:notice] = "Successfully authenticated from Keycloak account."
     else
-      session["devise.keycloak_data"] = request.env["omniauth.auth"].except(:extra)
-      redirect_to new_user_registration_url
+      redirect_to new_user_registration_url, alert: "Failed to authenticate via Keycloak."
     end
   end
 
   def failure
-    redirect_to root_path, alert: "Authentication failed, please try again."
+    redirect_to root_path, alert: "Authentication failed."
   end
 end
