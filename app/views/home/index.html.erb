@@ -1,1 +1,8 @@
-<%= link_to "Sign in with Keycloak", user_keycloak_omniauth_authorize_path %>
+<h1>Welcome to the Rails + Keycloak App</h1>
+
+<% if user_signed_in? %>
+  <p>Hello, <%= current_user.email %>!</p>
+  <%= link_to "Logout", destroy_user_session_path, method: :delete %>
+<% else %>
+  <%= link_to "Login with Keycloak", user_keycloak_omniauth_authorize_path %>
+<% end %>
