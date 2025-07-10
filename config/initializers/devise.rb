@@ -273,19 +273,37 @@ Devise.setup do |config|
   # up on your models and hooks.
   # config.omniauth :github, 'APP_ID', 'APP_SECRET', scope: 'user,public_repo'
 
-  config.omniauth :openid_connect, {
-  name: :keycloak,
-  scope: [ :openid, :email, :profile ],
-  response_type: :code,
-  issuer: "http://localhost:8080/realms/conviso-platform",
-  discovery: true,
-  client_auth_method: :basic,
-  client_options: {
-    identifier: ENV["KEYCLOAK_CLIENT_ID"],
-    secret: ENV["KEYCLOAK_CLIENT_SECRET"],
-    redirect_uri: "#{ENV['APP_URL']}/users/auth/keycloak/callback"
-  }
-}
+  ISSUER        = ENV.fetch("KEYCLOAK_ISSUER", "http://keycloak:8080/realms/todo-platform")
+  ISSUER_URI    = URI(ISSUER)
+  CLIENT_ID     = ENV.fetch("KEYCLOAK_CLIENT_ID",     "rails-app")
+  CLIENT_SECRET = ENV.fetch("KEYCLOAK_CLIENT_SECRET", "secret")
+  REDIRECT_URI  = ENV.fetch("KEYCLOAK_REDIRECT_URI",  "http://localhost:3000/users/auth/keycloak/callback")
+
+  config.omniauth :openid_connect,
+    name:          :keycloak,
+    issuer:        ISSUER,
+    discovery:     Rails.env.production?,
+    scope:         %i[openid email profile],
+    response_type: :code,
+    allow_http:    Rails.env.development? || Rails.env.test?,
+    client_options: {
+      identifier:     CLIENT_ID,
+      secret:         CLIENT_SECRET,
+      redirect_uri:   REDIRECT_URI,
+      scheme:         ISSUER_URI.scheme,
+      host:           ISSUER_URI.host,
+      port:           ISSUER_URI.port,
+      token_endpoint: "#{ISSUER}/protocol/openid-connect/token",
+      jwks_uri:       "#{ISSUER}/protocol/openid-connect/certs",
+      authorization_endpoint: "#{ISSUER}/protocol/openid-connect/auth",
+      userinfo_endpoint: "#{ISSUER}/protocol/openid-connect/userinfo",
+      connection_opts: {
+        ssl: {
+          verify: Rails.env.production?
+        }
+      }
+    }
+
 
   # ==> Warden configuration
   # If you want to use other strategies, that are not supported by Devise, or
